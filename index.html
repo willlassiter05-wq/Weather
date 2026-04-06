@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>WeatherNow</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+  <style>
+    body { background: #1a2a3a; color: white; min-height: 100vh; }
+    .card { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 1rem; color: white; }
+    #condition-icon { font-size: 4rem; }
+    #temperature { font-size: 5rem; font-weight: bold; }
+  </style>
+</head>
+<body class="d-flex align-items-center justify-content-center py-5">
+
+  <div class="container" style="max-width: 500px;">
+
+    <h2 class="text-center mb-4">
+      <i class="bi bi-geo-alt-fill text-warning"></i> Cookeville, TN
+    </h2>
+
+    <div id="loading" class="text-center">
+      <div class="spinner-border text-warning" role="status"></div>
+      <p class="mt-2">Loading weather...</p>
+    </div>
+
+    <div id="weather" class="card p-4 text-center" style="display:none;">
+      <i id="condition-icon" class="bi bi-cloud"></i>
+      <p id="condition-text" class="mt-2 fs-5">--</p>
+      <hr class="border-light">
+      <div id="temperature">--</div>
+      <p class="text-secondary">Feels like <span id="feels-like">--</span></p>
+      <hr class="border-light">
+      <div class="row">
+        <div class="col-6">
+          <i class="bi bi-droplet-fill text-info fs-3"></i>
+          <p id="humidity">--%</p>
+          <small class="text-secondary">Humidity</small>
+        </div>
+        <div class="col-6">
+          <i class="bi bi-cloud-rain-fill text-info fs-3"></i>
+          <p id="precipitation">-- in</p>
+          <small class="text-secondary">Precipitation</small>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center mt-4" style="font-size: 0.75rem; color: #888;">
+      Weather data from <a href="https://open-meteo.com" target="_blank" style="color:#888;">Open Meteo</a>
+      (Attribution 4.0 International)
+    </footer>
+
+  </div>
+
+  <script>
+    const API_URL = "https://api.open-meteo.com/v1/forecast?latitude=36.1628&longitude=-85.5016&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code&temperature_unit=fahrenheit&precipitation_unit=inch&timezone=America%2FChicago";
+
+    const WEATHER_CODES = {
+      0: { label: "Clear Sky", icon: "bi-sun-fill" },
+      1: { label: "Mainly Clear", icon: "bi-sun-fill" },
+      2: { label: "Partly Cloudy", icon: "bi-cloud-sun-fill" },
+      3: { label: "Overcast", icon: "bi-clouds-fill" },
+      45: { label: "Foggy", icon: "bi-cloud-fog2-fill" },
+      51: { label: "Light Drizzle", icon: "bi-cloud-drizzle-fill" },
+      61: { label: "Light Rain", icon: "bi-cloud-rain-fill" },
+      63: { label: "Rain", icon: "bi-cloud-rain-fill" },
+      65: { label: "Heavy Rain", icon: "bi-cloud-rain-heavy-fill" },
+      71: { label: "Light Snow", icon: "bi-cloud-snow-fill" },
+      73: { label: "Snow", icon: "bi-cloud-snow-fill" },
+      80: { label: "Showers", icon: "bi-cloud-rain-fill" },
+      95: { label: "Thunderstorm", icon: "bi-cloud-lightning-rain-fill" },
+    };
+
+    fetch(API_URL)
+      .then(function(response) { return response.json(); })
+      .then(function(data) {
+        const c = data.current;
+        const condition = WEATHER_CODES[c.weather_code] || { label: "Unknown", icon: "bi-cloud-fill" };
+
+        document.querySelector("#temperature").textContent    = c.temperature_2m + "°F";
+        document.querySelector("#feels-like").textContent     = c.apparent_temperature + "°F";
+        document.querySelector("#humidity").textContent       = c.relative_humidity_2m + "%";
+        document.querySelector("#precipitation").textContent  = c.precipitation + " in";
+        document.querySelector("#condition-text").textContent = condition.label;
+        document.querySelector("#condition-icon").className   = "bi " + condition.icon;
+
+        document.querySelector("#loading").style.display = "none";
+        document.querySelector("#weather").style.display  = "block";
+      });
+
+    // AI Usage: Claude (Anthropic) used for practice purposes.
+  </script>
+
+</body>
+</html>
